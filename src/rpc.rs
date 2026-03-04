@@ -67,9 +67,10 @@ pub async fn wait_for_finalized_block(
 ) -> Result<()> {
     let start = tokio::time::Instant::now();
     loop {
-        let finalized = get_finalized_block_number(client).await.unwrap_or(0);
-        if finalized >= block_number {
-            return Ok(());
+        match get_finalized_block_number(client).await {
+            Ok(finalized) if finalized >= block_number => return Ok(()),
+            Ok(_) => {}
+            Err(e) => tracing::warn!("failed to get finalized block number: {e:#}"),
         }
         if start.elapsed() > timeout {
             anyhow::bail!("block was not finalized in time");
