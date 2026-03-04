@@ -4,7 +4,7 @@ use crate::types::{InteropCallView, MessageInclusionProof};
 use alloy_primitives::ruint::aliases::U256;
 use alloy_primitives::{keccak256, Address, Bytes, B256, U256 as AlloyU256};
 use alloy_sol_types::{SolCall, SolError, SolValue};
-use anyhow::{anyhow, Result};
+use anyhow::{anyhow, Context, Result};
 use std::collections::HashMap;
 use std::str::FromStr;
 
@@ -358,13 +358,13 @@ fn proof_to_sol(proof: MessageInclusionProof) -> Result<MessageInclusionProofSol
 
 pub fn decode_bundle_status(data: Bytes) -> Result<u8> {
     let value: (U256,) = <(U256,)>::abi_decode(&data)?;
-    let tmp: u64 = value.0.try_into().unwrap();
+    let tmp: u64 = value.0.try_into().context("bundle status value out of range")?;
     Ok(tmp as u8)
 }
 
 pub fn decode_call_status(data: Bytes) -> Result<u8> {
     let value: (U256,) = <(U256,)>::abi_decode(&data)?;
-    let tmp: u64 = value.0.try_into().unwrap();
+    let tmp: u64 = value.0.try_into().context("call status value out of range")?;
     Ok(tmp as u8)
 }
 
